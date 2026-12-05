@@ -217,7 +217,7 @@ QueueStaticDMA macro src,length,dest
 	endif ; UseVIntSafeDMA=1
 	movea.w	(VDP_Command_Buffer_Slot).w,a1
 	cmpa.w	#VDP_Command_Buffer_Slot,a1
-	beq.s	.done												; Return if there's no more room in the buffer
+	beq.s	.done\@												; Return if there's no more room in the buffer
 	move.b	#(((\length>>1)&$7FFF)>>8)&$FF,DMAEntry.SizeH(a1)		; Write top byte of size/2
 	move.l	#((((\length>>1)&$7FFF)&$FF)<<24)|((\src>>1)&$7FFFFF),d0	; Set d0 to bottom byte of size/2 and the low 3 bytes of source/2
 
@@ -230,7 +230,7 @@ QueueStaticDMA macro src,length,dest
 		move.l	#$40000000+(((\dest)&$3FFF)<<16)+(((\dest)&$C000)>>14)+$80,(a1)+	; Write VDP DMA command for destination address
 	endif
 	move.w	a1,(VDP_Command_Buffer_Slot).w						; Write next queue slot
-.done:
+.done\@:
 	if UseVIntSafeDMA=1
 		move.w	(sp)+,sr										; Restore interrupts to previous state
 	endif ;UseVIntSafeDMA=1
