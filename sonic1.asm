@@ -1958,7 +1958,7 @@ Sega_WaitPal:		; while light scanning effect is active
 ; ---------------------------------------------------------------------------
 
 		; after sound has finished playing
-		move.w	#(2*60)+30,(v_generictimer).w	; wait 2.5 seconds (150 frames) before automatic fade-out
+		move.w	#(2*60)+30,(v_generictimer).w		; wait 2.5 seconds (150 frames) before automatic fade-out
 
 Sega_WaitEnd:
 		move.b	#id_VBlank_Sega,(v_vblank_routine).w	; set VBlank routine to $02
@@ -2088,11 +2088,6 @@ Tit_LoadText:
 		move.b	#bgm_Title,d0				; set title screen music
 		bsr.w	QueueSound2				; play title screen music
 		clr.w	(f_debugmode).w				; disable debug mode (cheat remains active though)
-		move.w	#376,(v_generictimer).w			; run title screen for 376 frames (6 seconds plus some change)
-		tst.b	(v_pal).w				; is Mega Drive set to PAL region?
-		beq.s	.notPAL					; if not, branch
-		subi.w	#60,(v_generictimer).w			; correct title screen duration for PAL
-	.notPAL:
 
 		clearRAM v_sonicteam,v_sonicteam+object_size	; delete RAM used by "SONIC TEAM PRESENTS" object (fully)
 
@@ -3226,7 +3221,7 @@ SS_ChkEnd:
 		clr.w	(v_zone_act).w				; set to GHZ1 (possibly as a failsafe)
 
 SS_Finish:
-		move.w	#60,(v_generictimer).w			; run fade-out for one second
+		move.w	#1*60,(v_generictimer).w		; run fade-out for one second
 		move.w	#$003F,(v_pfade_start).w		; set palette fade-out position and size
 		clr.w	(v_palchgspeed).w			; do first palette brightening immediately
 
@@ -3687,6 +3682,7 @@ GM_Credits:
 ; ---------------------------------------------------------------------------
 
 		; screen setup and loading patterns
+		move.b	#id_VBlank_MusicOnly,(v_vblank_routine).w ; only run sound driver updates during screen init
 		lea	(vdp_control_port).l,a6			; load VDP control port
 		move.w	#vreg_mode1|%000100,(a6)		; use 8-colour mode
 		move.w	#vreg_fgvram|(vram_fg>>10),(a6)		; set foreground nametable address
@@ -3710,10 +3706,11 @@ GM_Credits:
 		move.l	#CreditsText,(v_credits+obID).w		; load credits text object
 		jsr	(ExecuteObjects).l			; execute objects to load credits text object
 		jsr	(BuildSprites).l			; build sprites for the credits text object
+		clr.b	(v_vblank_routine).w			; allow normal VInt processing again
 ; ---------------------------------------------------------------------------
 
 		; fade-in palette and enter wait loop
-		move.w	#120,(v_generictimer).w			; display a single credits page for 2 seconds
+		move.w	#2*60,(v_generictimer).w		; display a single credits page for 2 seconds
 		bsr.w	PaletteFadeIn				; fade-in palette
 
 ; ---------------------------------------------------------------------------
@@ -3749,6 +3746,7 @@ TryAgainEnd:		; fading out from previous game mode
 ; ---------------------------------------------------------------------------
 
 		; screen setup and loading patterns
+		move.b	#id_VBlank_MusicOnly,(v_vblank_routine).w ; only run sound driver updates during screen init
 		lea	(vdp_control_port).l,a6			; load VDP control port
 		move.w	#vreg_mode1|%000100,(a6)		; use 8-colour mode
 		move.w	#vreg_fgvram|(vram_fg>>10),(a6)		; set foreground nametable address
@@ -3773,10 +3771,11 @@ TryAgainEnd:		; fading out from previous game mode
 		move.l	#EndEggman,(v_endeggman+obID).w		; load end Eggman object
 		jsr	(ExecuteObjects).l			; execute objects to load end objects
 		jsr	(BuildSprites).l			; build sprites for end objects
+		clr.b	(v_vblank_routine).w			; allow normal VInt processing again
 ; ---------------------------------------------------------------------------
 
 		; fade-in palette and enter main loop
-		move.w	#1800,(v_generictimer).w		; automatically return to Sega screen after 30 seconds
+		move.w	#30*60,(v_generictimer).w		; automatically return to Sega screen after 30 seconds
 		bsr.w	PaletteFadeIn				; fade-in palette
 
 ; ---------------------------------------------------------------------------
