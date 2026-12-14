@@ -2308,8 +2308,17 @@ LevSel_Ending:
 		beq.s	.notB
 		move.b	#ss_emeralds_num,(v_emeralds).w
 	.notB:
+
 		move.b	#id_Ending,(v_gamemode).w 		; set screen mode to $18 (Ending)
 		move.w	#id_EndZ_good,(v_zone_act).w  		; set level to good Ending (will be bad Ending without 6 emeralds)
+
+		move.b	#3,(v_lives).w				; set lives to 3
+		moveq	#0,d0					; set d0 to 0
+		move.w	d0,(v_rings).w				; clear rings
+		move.l	d0,(v_time).w				; clear time
+		move.l	d0,(v_score).w				; clear score
+		move.b	d0,(v_lastspecial).w			; clear special stage number
+		move.l	#5000,(v_scorelife).w			; extra life is awarded at 50000 points
 		rts
 ; ===========================================================================
 
@@ -3444,6 +3453,9 @@ GM_Ending:
 		move.w	#id_EndZ_bad,(v_zone_act).w		; otherwise, set to bad ending (level number 601, no extra flowers)
 
 End_LoadData:
+		moveq	#plcid_Main,d0				; load standard patterns
+		bsr.w	QuickPLC				; block until loaded
+
 		bsr.w	InitRingFrame
 		jsr	(Hud_Base).l				; load basic HUD graphics
 
