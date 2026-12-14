@@ -295,11 +295,12 @@ Sonic_Water:
 
 ; Obj01_MdNormal:
 Sonic_MdNormal:	; While Sonic is on the ground and not rolling
-	if Enable_SpindashPeelout
+	if Enable_Spindash
 		bsr.w	Sonic_SpinDash
+	endif
+	if Enable_Peelout
 		bsr.w	Sonic_Peelout
 	endif
-
 		bsr.w	Sonic_Jump				; check if we need to jump
 		bsr.w	Sonic_SlopeResistWalk			; handle resistance from running up slopes
 		bsr.w	Sonic_Move				; handle Sonic's left/right movement

@@ -18,13 +18,14 @@
 ; ASSEMBLY OPTIONS:
 
 ; Features:
-Enable_SpindashPeelout:	= 1
-Enable_HomingAttack:	= 1
-Enable_Figure8Sprites:	= 1
-Enable_ExtendedCamera:	= 1
-Enable_InfiniteLives:	= 1
-Enable_AttractRings:	= 1
-Enable_S3KMonitorStyle:	= 1
+Enable_Spindash:	= 1
+Enable_Peelout:		= 0
+Enable_HomingAttack:	= 0
+Enable_Figure8Sprites:	= 0
+Enable_ExtendedCamera:	= 0
+Enable_InfiniteLives:	= 0
+Enable_AttractRings:	= 0
+Enable_S3KMonitorStyle:	= 0
 Enable_6ButtonControl:	= 0
 
 ; Developer flags:
@@ -34,7 +35,7 @@ SkipChecksumCheck = 0
 LagOMeter: = 0
 ;	| If 1, displays a Lag-o-Meter at the top-right of the screen
 
-LagFrameCounter: = 2
+LagFrameCounter: = 0
 ;	| If 1, adds a counter at the top right HUD that counts lag frames
 ;	| If 2, also adds huge recursive calls to "LAGFRAME" to make them easier to spot in MD Profiler
 
@@ -46,7 +47,7 @@ BootToLevel: = -1
 ;	| If -1, disable (boot to Sega Screen normally)
 ;	| If -2, boot straight to level select
 
-CheatsEnabled: = 2
+CheatsEnabled: = 1
 ;	| If 1, all in-game cheats (Level Select, Debug Mode, Slow-Motion, Japanese Credits)
 ;	|       will be enabled by default, without requiring any title screen button inputs
 ;	| If 2, same as 1 but debug mode doesn't need to have A held down to get activated
@@ -58,10 +59,10 @@ DebugHUDAlways: = 0
 DebugSurviveNoRings: = 1
 ;	| If 1, getting hurt without rings while Debug Mode is on will NOT kill Sonic (default behavior)
 
-OneHitBosses: = 1
+OneHitBosses: = 0
 ;	| If 1, all bosses will only take a single hit to defeat
 
-RingsCollect32: = 1
+RingsCollect32: = 0
 ;	| If 1, each collected ring is worth 32 rings for quick testing of ring loss
 
 ; ===========================================================================
@@ -4695,7 +4696,7 @@ Rings_FZ:	binclude	"LevelData/objpos/Rings/fz.bin"
 ; ---------------------------------------------------------------------------
 
 		include "sound/MegaPCM.asm"
-		include "sound/SampleTable.asm"
+		include "sound/MegaPCM.SampleTable.asm"
 
 SoundDriver:	include "sound/s1.sounddriver.asm"
 		even
