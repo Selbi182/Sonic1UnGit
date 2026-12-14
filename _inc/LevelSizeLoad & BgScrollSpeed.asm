@@ -15,6 +15,12 @@ LevelSizeLoad:
 		lea	LevelSizeArray(pc,d0.w),a0		; load level boundaries
 
 		move.l	(a0)+,d0				; load left and right level boundaries (two words, read as long)
+
+		cmpi.b	#id_Title,(v_gamemode).w		; are we on the title screen?
+		bne.s	.notTitle				; if not, branch
+		move.w	#$7FFF,d0				; overwrite right boundary to max value for title screen
+	.notTitle:
+
 		move.l	d0,(v_limitleft2).w			; set left and right boundaries (actual)
 		move.l	d0,(v_limitleft1).w			; set left and right boundaries (target)
 

@@ -2135,12 +2135,7 @@ Tit_MainLoop:
 		move.w	(v_player+obX).w,d0			; get current title screen position (big Sonic object)
 		addq.w	#2,d0					; move it 2px to the right
 		move.w	d0,(v_player+obX).w			; write new X position
-		cmpi.w	#$1C00,d0				; has Sonic object passed $1C00 on x-axis?
-		blo.s	Tit_ChkRegion				; if not, branch
-		; Will never happen due to the short title screen generic timer.
-		; This likely was an old failsafe before Demos were introduced.
-		move.b	#id_Sega,(v_gamemode).w			; return to Sega screen
-		rts
+		bra.s	Tit_ChkRegion				; if not, branch
 ; ===========================================================================
 
 Tit_SpriteMasking:
