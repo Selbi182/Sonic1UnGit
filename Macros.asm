@@ -353,9 +353,11 @@ respawn_entry:	macro exit
 ;   the respawn block flag (i.e. remember its state), and delete the object.
 ; ---------------------------------------------------------------------------
 
-RememberState	macro
+RememberState	macro	nodisplay
 		out_of_range.s	.offscreen\@			; check if object is off-screen, branch if so
+	if (narg=0)
 		DisplaySprite					; object is on-screen, display sprite
+	endif
 		rts
 
 .offscreen\@:
@@ -366,9 +368,11 @@ RememberState	macro
 		endm
 
 ; Same as above, but with extra Y-check
-RememberStateXY	macro
+RememberStateXY	macro	nodisplay
 		out_of_range_with_y_check.s	.offscreen\@,obX(a0),obY(a0)	; check if object is off-screen, branch if so
+	if (narg=0)
 		DisplaySprite					; object is on-screen, display sprite
+	endif
 		rts
 
 .offscreen\@:
