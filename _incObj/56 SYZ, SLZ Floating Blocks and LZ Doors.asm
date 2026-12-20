@@ -130,7 +130,7 @@ FBlock_Action:	; Routine 2
 		bsr.w	SolidObject				; make object solid and handle squash kills
 
 .chkDel:
-		out_of_range_with_y_check.s	.outOfRange,fb_origX(a0),fb_origY(a0)	; has object gone out of range? if yes, branch
+		out_of_range.s	.outOfRange,fb_origX(a0)	; has object gone out of range? if yes, branch
 	.display:
 		DisplaySprite
 		rts				; display object
