@@ -491,7 +491,7 @@ PauseMusic:
 .unpausemusic:
 		clr.b	SMPS_RAM.f_pausemusic(a6)
 		moveq	#SMPS_Track.len,d3
-		lea	SMPS_RAM.v_music_fmdac_tracks(a6),a5
+		lea	SMPS_RAM.v_music_fm_tracks(a6),a5
 		moveq	#6-1,d4				; 6 FM
 
 .bgmfmloop:
