@@ -683,9 +683,25 @@ VBlank_Lag_Go:
 		writeCRAM	v_palette_water,0		; write water palette buffer to CRAM
 	.waterBelow:
 
-VBlank_MusicOnly:
 		move.w	(v_hblank_hreg).w,d0			; get HBlank interrupt counter
 		move.w	d0,(a5)					; write to VDP register ($8Axx)
+		move.b	d0,(v_waterline).w			; copy target scan line ($xx)
+		move.w	#HBlank_WaterSurface,(HBlankSubW).w	; allow HBlank water palette swap 
+		bra.w	VBlank_Exit				; branch back to update sound driver and resume operation
+
+; ===========================================================================
+; ---------------------------------------------------------------------------
+; VBlank -1 - Music only & water HBlank
+; ---------------------------------------------------------------------------
+
+VBlank_MusicOnly:
+		tst.b	(v_gamemode).w				; is pre-level sequence active?
+		bmi.w	VBlank_Exit				; if yes, just update sound driver and resume operation
+		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
+		bne.w	VBlank_Exit				; if not, just update sound driver and resume operation
+
+		move.w	(v_hblank_hreg).w,d0			; get HBlank interrupt counter
+		move.w	d0,(vdp_control_port).l			; write to VDP register ($8Axx)
 		move.b	d0,(v_waterline).w			; copy target scan line ($xx)
 		move.w	#HBlank_WaterSurface,(HBlankSubW).w	; allow HBlank water palette swap 
 		bra.w	VBlank_Exit				; branch back to update sound driver and resume operation
