@@ -4,16 +4,19 @@
 ; ---------------------------------------------------------------------------
 
 LZWaterFeatures:
-		cmpi.b	#id_LZ,(v_zone).w			; check if level is LZ
-		bne.s	.return					; if not, don't run any water effects at all
+		tst.b	(f_water).w				; does level have water?
+		beq.s	.return					; if not, don't run any water effects at all
 
 		tst.b   (f_nobgscroll).w			; is Sonic drowning? (BG no-scroll flag)
 		bne.s	.setWaterHeight				; if yes, skip other effects
 		cmpi.b	#sonic_state_death,(v_player+obRoutine).w ; has Sonic just died?
 		bhs.s	.setWaterHeight				; if yes, skip other effects
 
+		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
+		bne.s	.notLZ					; if not, ignore wind tunnels and water slides
 		bsr.w	LZWindTunnels				; run wind tunnels
 		bsr.w	LZWaterSlides				; run water slides
+	.notLZ:
 		bsr.w	LZDynamicWater				; run dynamic water height
 ; ---------------------------------------------------------------------------
 
@@ -49,10 +52,36 @@ LZWaterFeatures:
 ; ---------------------------------------------------------------------------
 ; Initial water heights at level start (loaded in GM_Level)
 ; ---------------------------------------------------------------------------
-WaterHeight:	dc.w $B8	; Labyrinth act 1
+WaterHeight:
+		dc.w $900	; Green Hill act 1
+		dc.w $900	; Green Hill act 2
+		dc.w $900	; Green Hill act 3
+		dc.w $900	; Green Hill act 4
+
+		dc.w $B8	; Labyrinth act 1
 		dc.w $328	; Labyrinth act 2
 		dc.w $900	; Labyrinth act 3
 		dc.w $228	; Scrap Brain act 3
+
+		dc.w $900	; Marble act 1
+		dc.w $900	; Marble act 2
+		dc.w $900	; Marble act 3
+		dc.w $900	; Marble act 4
+
+		dc.w $900	; Star Light act 1
+		dc.w $900	; Star Light act 2
+		dc.w $900	; Star Light act 3
+		dc.w $900	; Star Light act 4
+
+		dc.w $900	; Spring Yard act 1
+		dc.w $900	; Spring Yard act 2
+		dc.w $900	; Spring Yard act 3
+		dc.w $900	; Spring Yard act 4
+
+		dc.w $900	; Scrap Brain act 1
+		dc.w $900	; Scrap Brain act 2
+		dc.w $900	; Final Zone act 3
+		dc.w $900	; Scrap Brain act 4
 		even
 
 
@@ -62,9 +91,9 @@ WaterHeight:	dc.w $B8	; Labyrinth act 1
 ; ---------------------------------------------------------------------------
 
 LZDynamicWater:
-		moveq	#0,d0					; clear d0
-		move.b	(v_act).w,d0				; get current act number (0-3)
-		add.w	d0,d0					; double for word-based indexing
+		move.w	(v_zone_act).w,d0			; get current zone and act
+		lsl.b	#6,d0					; align act ID bits next to zone ID
+		lsr.w	#5,d0					; send zone and act all back together but keep at x2
 		move.w	DynWater_Index(pc,d0.w),d0		; find entry in jump table
 		jsr	DynWater_Index(pc,d0.w)			; execute dynamic water for current act and return here
 
@@ -83,10 +112,45 @@ LZDynamicWater:
 		rts						; return
 
 ; ===========================================================================
-DynWater_Index:	dc.w DynWater_LZ1-DynWater_Index
-		dc.w DynWater_LZ2-DynWater_Index
-		dc.w DynWater_LZ3-DynWater_Index
-		dc.w DynWater_SBZ3-DynWater_Index
+DynWater_Index:
+		dc.w DynWater_Null-DynWater_Index	; GHZ1
+		dc.w DynWater_Null-DynWater_Index	; GHZ2
+		dc.w DynWater_Null-DynWater_Index	; GHZ3
+		dc.w DynWater_Null-DynWater_Index	; GHZ4
+
+		dc.w DynWater_LZ1-DynWater_Index	; LZ1
+		dc.w DynWater_LZ2-DynWater_Index	; LZ2
+		dc.w DynWater_LZ3-DynWater_Index	; LZ3
+		dc.w DynWater_SBZ3-DynWater_Index	; SBZ3
+
+		dc.w DynWater_Null-DynWater_Index	; MZ1
+		dc.w DynWater_Null-DynWater_Index	; MZ2
+		dc.w DynWater_Null-DynWater_Index	; MZ3
+		dc.w DynWater_Null-DynWater_Index	; MZ4
+
+		dc.w DynWater_Null-DynWater_Index	; SLZ1
+		dc.w DynWater_Null-DynWater_Index	; SLZ2
+		dc.w DynWater_Null-DynWater_Index	; SLZ3
+		dc.w DynWater_Null-DynWater_Index	; SLZ4
+
+		dc.w DynWater_Null-DynWater_Index	; SYZ1
+		dc.w DynWater_Null-DynWater_Index	; SYZ2
+		dc.w DynWater_Null-DynWater_Index	; SYZ3
+		dc.w DynWater_Null-DynWater_Index	; SYZ4
+
+		dc.w DynWater_Null-DynWater_Index	; SBZ1
+		dc.w DynWater_Null-DynWater_Index	; SBZ2
+		dc.w DynWater_Null-DynWater_Index	; FZ
+		dc.w DynWater_Null-DynWater_Index	; SBZ4
+; ===========================================================================
+
+; ---------------------------------------------------------------------------
+; Dynamic Water Heights - Nothing for current act
+; ---------------------------------------------------------------------------
+
+DynWater_Null:
+		rts
+
 ; ===========================================================================
 
 ; ---------------------------------------------------------------------------

@@ -189,12 +189,13 @@ Lamp_LoadInfo:
 		move.w	(v_lamp_bg3scrx).w,(v_bg3screenposx).w	; bg3 x-position
 		move.w	(v_lamp_bg3scry).w,(v_bg3screenposy).w	; bg3 y-position
 
-		cmpi.b	#id_LZ,(v_zone).w			; is this Labyrinth Zone?
-		bne.s	.notlabyrinth				; if not, branch
+		tst.b	(f_water).w				; does level have water enabled?
+		beq.s	.notwater				; if not, branch
 		move.w	(v_lamp_wtrpos).w,(v_waterpos2).w 	; water height
 		move.b	(v_lamp_wtrrout).w,(v_wtr_routine).w	; routine counter for water
 		move.b	(v_lamp_wtrstat).w,(f_wtr_state).w 	; water direction
-	.notlabyrinth:
+	; .notlabyrinth:
+	.notwater:
 		rts						; return
 ; End of function Lamp_LoadInfo
 ; ===========================================================================

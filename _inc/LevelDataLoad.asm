@@ -7,10 +7,10 @@ LevelDataLoad:
 	; --- Get Level Header ---
 		moveq	#0,d0					; clear d0
 		move.b	(v_zone).w,d0				; get current zone ID
-		lsl.w	#7,d0					; multiply by $80 (4 acts per zone * $20 bytes per act)
+		lsl.w	#8,d0					; multiply by $100 (4 acts per zone * $40 bytes per act)
 		moveq	#0,d1					; clear d0
 		move.b	(v_act).w,d1				; get current act number
-		lsl.w	#5,d1					; multiply by $20 (bytes for one level header)
+		lsl.w	#6,d1					; multiply by $40 (bytes for one level header)
 		add.w	d1,d0					; restore d0 from stack and add to get index
 		lea	LevelHeaders(pc,d0.w),a2		; load level header for current zone/act into a2
 
@@ -53,12 +53,23 @@ LevelDataLoad:
 		move.l	a2,-(sp)				; backup a2 (PalLoad_Fade trashes it)
 		bsr.w	PalLoad_Fade				; load specified palette into fade-in buffer
 		move.l	(sp)+,a2				; restore a2
-	
+
+	; --- Underwater Palette ---
+		moveq	#0,d0					; clear d0
+		move.b	(a2)+,d0				; get level's water palette
+		beq.s	.noWater				; if level doesn't have one, skip loading
+		move.l	a2,-(sp)				; backup a2 (PalLoad_Fade_Water trashes it)
+		bsr.w	PalLoad_Fade_Water			; load level's underwater palette into fade-in buffer
+		move.l	(sp)+,a2				; restore a2
+	.noWater:
+
 	; --- Underwater Sonic Palette ---
 		moveq	#0,d0					; clear d0
 		move.b	(a2)+,d0				; get Sonic's underwater palette
 		beq.s	.return					; if level doesn't have one, skip loading
-		bra.w	PalLoad_Fade_Water			; load Sonic's underwater palette into fade-in buffer
+		move.l	a2,-(sp)				; backup a2 (PalLoad_Fade_Water trashes it)
+		bsr.w	PalLoad_Fade_Water			; load Sonic's underwater palette into fade-in buffer
+		move.l	(sp)+,a2				; restore a2
 
 	.return:
 		rts						; done

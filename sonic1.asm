@@ -654,8 +654,8 @@ VBlank_Lag:
 		bne.w	VBlank_Exit				; if not, just update sound driver and resume operation
 
 VBlank_Lag_Go:
-		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
-		bne.w	VBlank_Exit				; if not, just update sound driver and resume operation
+		tst.b	(f_water).w				; does level have water?
+		beq.w	VBlank_Exit				; if not, just update sound driver and resume operation
 
 		; --- A lag frame has occurred while in Labyrinth Zone ---
 
@@ -697,8 +697,8 @@ VBlank_Lag_Go:
 VBlank_MusicOnly:
 		tst.b	(v_gamemode).w				; is pre-level sequence active?
 		bmi.w	VBlank_Exit				; if yes, just update sound driver and resume operation
-		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
-		bne.w	VBlank_Exit				; if not, just update sound driver and resume operation
+		tst.b	(f_water).w				; does level have water?
+		beq.w	VBlank_Exit				; if not, just update sound driver and resume operation
 
 		move.w	(v_hblank_hreg).w,d0			; get HBlank interrupt counter
 		move.w	d0,(vdp_control_port).l			; write to VDP register ($8Axx)
@@ -2747,15 +2747,24 @@ Level_ClrRam:
 		move.w	#vreg_hintrate|223,(v_hblank_hreg).w	; set palette change position (for water)
 		move.w	(v_hblank_hreg).w,(a6)			; write to VDP
 
+		clr.b	(f_water).w				; disable water
 		move.w	#$4E73,(HBlankHndl).w			; override HBlank handler with "rte"
 		move.w	#NullInt,(HBlankSubW).w			; don't run any code during HInt
 		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
-		bne.s	Level_LoadPal				; if not, branch
+		beq.s	.enableWater				; if yes, branch
+		; ... enable water in other zones by adding them to this check ...
+		bra.s	Level_CheckWater			; otherwise, don't enable water
+	.enableWater:
+		move.b	#1,(f_water).w				; enable water
+
+Level_CheckWater:
+		tst.b	(f_water).w				; does level have water enabled?
+		beq.s	Level_LoadPal				; if not, branch
 		move.w	#HBlank_WaterSurface,(HBlankSubW).w	; target HBlank water palette swap handler
 		move.w	#vreg_mode1|%010100,(a6)		; enable horizontal interrupts (HBlank)
-		moveq	#0,d0					; clear d0
-		move.b	(v_act).w,d0				; get current LZ act
-		add.w	d0,d0					; double for word-based indexing
+		move.w	(v_zone_act).w,d0			; get current zone and act
+		lsl.b	#6,d0					; align act ID bits next to zone ID
+		lsr.w	#5,d0					; send zone and act all back together but keep at x2
 		lea	(WaterHeight).l,a1			; load water height array
 		move.w	(a1,d0.w),d0				; get water height entries for current LZ act
 		move.w	d0,(v_waterpos1).w			; set water height (actual)
@@ -2771,8 +2780,8 @@ Level_LoadPal:
 
 		moveq	#palid_Sonic,d0				; load Sonic's palette...
 		bsr.w	PalLoad					; ...directly to active palette (for title cards)
-		cmpi.b	#id_LZ,(v_zone).w			; is level LZ?
-		bne.s	Level_GetBgm				; if not, branch
+		tst.b	(f_water).w				; does level have water?
+		beq.s	Level_GetBgm				; if not, branch
 		tst.b	(v_lastlamp).w				; are we respawning from a checkpoint?
 		beq.s	Level_GetBgm				; if not, branch
 		move.b	(v_lamp_wtrstat).w,(f_wtr_state).w	; restore water state from checkpoint
@@ -2880,18 +2889,6 @@ Level_SkipClr:
 		move.w	#1,(f_debugmode).w			; enable debug mode automatically
 	endif
 
-Level_ChkWaterPal:
-		cmpi.b	#id_LZ,(v_zone).w			; is level LZ/SBZ3?
-		bne.s	Level_Delay				; if not, branch
-		moveq	#palid_LZWater,d0			; palette $B (LZ underwater)
-		cmpi.b	#act4,(v_act).w				; check if on act 4 (for SBZ3/LZ4)
-		bne.s	Level_WtrNotSbz				; if not, branch
-		moveq	#palid_SBZ3Water,d0			; palette $D (SBZ3 underwater)
-
-Level_WtrNotSbz:
-		bsr.w	PalLoad_Water				; load underwater palette to active palette
-
-Level_Delay:
 		move.w	#$4EF8,(HBlankHndl).w			; restore HBlank handler ("jmp xxx.w")
 
 		move.w	#$202F,(v_pfade_start).w		; set to fade in 2nd, 3rd & 4th palette lines
